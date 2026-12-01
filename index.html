@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유림크레인 AI 블로그 매니저</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5f2;color:#18352a;font-family:system-ui,sans-serif}
+main{max-width:600px;margin:auto;padding:18px}
+header{padding:20px 0}
+h1{font-size:25px;margin:0}
+section{background:white;padding:18px;border-radius:16px;margin-bottom:14px}
+label{display:block;font-weight:bold;margin:14px 0 7px}
+input,select,textarea,button{width:100%;padding:13px;border:1px solid #ccd8d0;border-radius:9px;font:inherit}
+textarea{min-height:110px}
+button{background:#087a4b;color:white;border:0;margin-top:10px}
+small{color:#65776e}
+img{width:85px;height:85px;object-fit:cover;border-radius:8px;margin:4px}
+a{color:#087a4b}
+</style>
+</head>
+<body>
+<main>
+<header><h1>유림크레인</h1><p>AI 블로그 매니저 V0.1</p></header>
+<section>
+<label>게시할 블로그</label>
+<select id="blog">
+<option>AI 자동 추천</option>
+<option>김해 - dorae000000</option>
+<option>부산 - whitecms74</option>
+<option>두 블로그 모두</option>
+</select>
+<label>글 작성 유형</label>
+<select id="type"><option>현장 작업 후기</option><option>정보성 홍보 글</option></select>
+<label>작업 지역</label>
+<select id="region"><option>김해</option><option>부산</option><option>창원</option><option>양산</option><option>기타</option></select>
+<label>투입 장비</label>
+<select id="crane"><option>13톤</option><option selected>25톤</option><option>50톤</option><option>60톤</option><option>70톤</option><option>100톤</option><option>기타</option></select>
+<label>현장 사진</label>
+<input id="photos" type="file" accept="image/*" multiple>
+<div id="preview"></div>
+<label>작업 내용</label>
+<textarea id="work" placeholder="키보드의 마이크를 이용해 작업 내용을 설명하세요."></textarea>
+<label>본문 분량</label>
+<select id="length"><option>1000자</option><option selected>1500자</option><option>2000자</option><option>2500자</option></select>
+<button onclick="generate()">AI 글 작성 요청 만들기</button>
+</section>
+<section>
+<label>AI 작성 요청</label>
+<textarea id="result"></textarea>
+<button onclick="copyText('result')">작성 요청 복사</button>
+<button onclick="window.open('https://chatgpt.com/','_blank')">ChatGPT 열기</button>
+<small>사진은 ChatGPT에 별도로 첨부하세요.</small>
+</section>
+<section>
+<label>완성된 블로그 원고</label>
+<textarea id="draft" placeholder="AI가 작성한 원고를 붙여넣으세요."></textarea>
+<button onclick="copyText('draft')">원고 복사</button>
+<button onclick="save()">원고 임시 저장</button>
+<button onclick="load()">저장 원고 불러오기</button>
+</section>
+<section>
+<b>네이버 블로그 바로가기</b>
+<p><a href="https://blog.naver.com/dorae000000" target="_blank">김해 블로그 열기</a></p>
+<p><a href="https://blog.naver.com/whitecms74" target="_blank">부산 블로그 열기</a></p>
+<small>유림크레인 | 010-4441-5120</small>
+</section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+el('photos').onchange=()=>{
+el('preview').replaceChildren();
+for(const f of el('photos').files){
+const img=document.createElement('img');
+img.src=URL.createObjectURL(f);
+img.onload=()=>URL.revokeObjectURL(img.src);
+el('preview').append(img);
+}};
+function generate(){
+if(!el('work').value.trim()){alert('작업 내용을 입력하세요.');return;}
+el('result').value=[
+'유림크레인 네이버 블로그 홍보 글을 작성해줘.',
+'게시 대상: '+el('blog').value,
+'글 유형: '+el('type').value,
+'지역: '+el('region').value,
+'장비: '+el('crane').value,
+'작업 내용: '+el('work').value,
+'분량: '+el('length').value,
+'사업자가 직접 작성한 듯 자연스럽게 작성.',
+'지역별 검색 키워드, 제목, 해시태그 포함.',
+'사진 삽입 위치를 표시하고 확인되지 않은 내용은 작성하지 말 것.',
+'홍보 장비: 13톤,25톤,50톤,60톤,70톤,100톤.',
+'부산·김해·창원·양산 크레인 임대 및 각종 양중 작업.',
+'연락처: 010-4441-5120.',
+'두 블로그에 게시할 경우 서로 다른 원고 작성.'
+].join('\n');
+}
+async function copyText(id){
+try{await navigator.clipboard.writeText(el(id).value);alert('복사 완료');}
+catch(e){el(id).focus();el(id).select();alert('선택된 내용을 직접 복사하세요.');}
+}
+function save(){try{localStorage.setItem('yurimDraft',el('draft').value);alert('저장 완료');}catch(e){alert('저장할 수 없습니다.');}}
+function load(){el('draft').value=localStorage.getItem('yurimDraft')||'';}
+</script>
+</body>
+</html>
